@@ -405,6 +405,11 @@ async def test_captcha_actions_use_parsed_keyboard_and_download(
     ai_tools.choose_option_by_image = AsyncMock(return_value=1)
     ai_tools.calculate_problem = AsyncMock(return_value="TV")
     monkeypatch.setattr(worker, "get_ai_tools", lambda: ai_tools)
+    # 回退路径直接构造 AITools(cfg)，需同步桩掉并喂配置
+    import tg_signer.core as core_module
+
+    monkeypatch.setattr(core_module, "AITools", lambda cfg: ai_tools)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
 
     async with worker.app:
         parsed = [
