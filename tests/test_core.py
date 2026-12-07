@@ -1835,12 +1835,14 @@ def test_multi_run_skips_only_chat_with_ai_failure(
         )
     )
     failing.ensure_ai_cfg = lambda: {"api_key": "test-key"}
+    # 回退路径读取环境变量/文件配置；设 env 让 mocked 客户端真实被调用
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     failing.app.download_media = AsyncMock(return_value=BytesIO(b"image"))
     failing.request_callback_answer = AsyncMock()
     message = Message(
         id=7,
         chat=Chat(id=1),
-        caption="2 + 2 = ?",
+        caption="请点击正确的选项",
         photo=make_photo(file_id="photo-id"),
         reply_markup=InlineKeyboardMarkup(
             [[InlineKeyboardButton("4", callback_data="four")]]
